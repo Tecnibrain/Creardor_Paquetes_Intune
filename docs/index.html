@@ -43,6 +43,7 @@ header.top nav a:hover{color:var(--acento)}
 .btn.primario{background:var(--acento);color:var(--acento-texto);border-color:transparent}
 .btn.primario:hover{filter:brightness(1.08)}
 .nota{background:var(--aviso-fondo);color:var(--aviso);border-radius:10px;padding:10px 14px;font-size:14px;margin-top:22px;max-width:680px}
+.para{display:inline-block;background:var(--acento-suave);color:var(--acento);border-radius:20px;padding:4px 14px;font-size:14px;font-weight:600;margin:0 0 16px}
 .incluye{color:var(--texto3);font-size:14px;margin:14px 0 0;max-width:680px}
 .pestanas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .pestanas button{font:inherit;font-size:14px;padding:7px 14px;border-radius:20px;border:1px solid var(--borde);background:var(--tarjeta);color:var(--texto2);cursor:pointer}
@@ -80,14 +81,15 @@ footer{border-top:1px solid var(--borde);color:var(--texto3);font-size:13px;padd
 <main class="ancho">
   <div class="hero">
     <h1>Paquetes de PSADT para Intune,<br>sin escribir código</h1>
+    <p class="para">Para administradores de Intune y equipos de TI de cualquier empresa.</p>
     <p class="lead">Arrastra un instalador <b>MSI</b>, <b>EXE</b> o un script <b>PS1</b>. La Fábrica arma el paquete de PSAppDeployToolkit 4.x, el <code>.intunewin</code>, la detección y la ficha con todo lo que hay que configurar en Intune.</p>
     <div class="botones" id="descargar">
-      <a class="btn primario" href="descargas/FabricaPaquetes_v4.0.zip" download>⬇ Descargar todo (ZIP · 1,5 MB)</a>
+      <a class="btn primario" href="descargas/FabricaPaquetes_v4.0.zip" download>⬇ Descargar todo (ZIP · 1,4 MB)</a>
       <a class="btn" href="descargas/Manual_Fabrica_de_Paquetes.pdf">📄 Manual (PDF)</a>
       <a class="btn" href="manual.html">📖 Manual en línea</a>
       <a class="btn" href="demo.html">▶ Probar la demostración</a>
     </div>
-    <p class="incluye">El ZIP trae la carpeta <code>FabricaPaquetes</code> lista para usar: la herramienta, los dos accesos (<code>.cmd</code>), <code>IntuneWinAppUtil.exe</code> con su licencia, el <code>LEEME</code> y el manual en PDF.</p>
+    <p class="incluye">El ZIP trae la carpeta <code>FabricaPaquetes</code> lista para usar: la herramienta, los dos accesos (<code>.cmd</code>), el <code>LEEME</code> y el manual en PDF. La primera vez, la Fábrica descarga PSAppDeployToolkit e <code>IntuneWinAppUtil.exe</code> de sus sitios oficiales.</p>
     <div class="nota">La Fábrica <b>se ejecuta en tu equipo con Windows</b>. Esta página solo sirve para descargarla y conocerla: la demostración usa datos de ejemplo y no crea paquetes.</div>
   </div>
 
@@ -144,14 +146,14 @@ footer{border-top:1px solid var(--borde);color:var(--texto3);font-size:13px;padd
     <h2>Requisitos</h2>
     <div class="rejilla">
       <div class="tarjeta"><h3>Equipo</h3><ul class="lista"><li>Windows 10 u 11 con Windows PowerShell 5.1.</li><li>No necesita permisos de administrador para crear paquetes.</li><li>La versión web abre Edge; si no está, el navegador por defecto.</li></ul></div>
-      <div class="tarjeta"><h3>Incluido</h3><ul class="lista"><li><code>IntuneWinAppUtil.exe</code> oficial de Microsoft, con su licencia.</li><li>El módulo PSAppDeployToolkit se busca en <code>Herramientas</code>, en el equipo o en la PowerShell Gallery.</li></ul></div>
+      <div class="tarjeta"><h3>Se descarga solo</h3><ul class="lista"><li><b>PSAppDeployToolkit 4.x</b> desde la PowerShell Gallery (o el que ya tengas instalado).</li><li><b><code>IntuneWinAppUtil.exe</code></b> desde el GitHub oficial de Microsoft, verificando su firma digital.</li><li>Sin Internet: cópialos a mano en <code>Herramientas</code>.</li></ul></div>
       <div class="tarjeta"><h3>Seguridad</h3><ul class="lista"><li>La versión web solo escucha en <code>127.0.0.1</code>, con un código nuevo cada vez que se abre.</li><li>Prueba cada paquete como SYSTEM antes de publicarlo (la ficha trae los pasos).</li></ul></div>
     </div>
   </section>
 </main>
 
 <footer><div class="ancho">
-  Fábrica de Paquetes v4.0 · Usa <a href="https://psappdeploytoolkit.com/">PSAppDeployToolkit</a> 4.x. <code>IntuneWinAppUtil.exe</code> es de Microsoft y está sujeto a sus términos de licencia (PDF incluido en <code>Herramientas</code>).
+  Fábrica de Paquetes v4.0 · Usa <a href="https://psappdeploytoolkit.com/">PSAppDeployToolkit</a> 4.x y el <a href="https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool">Microsoft Win32 Content Prep Tool</a>, que pertenecen a sus autores y se descargan de sus sitios oficiales. Este proyecto no está afiliado a Microsoft ni a PSAppDeployToolkit.
 </div></footer>
 <script>
 (function () {

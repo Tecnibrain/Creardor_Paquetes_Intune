@@ -63,7 +63,8 @@ La primera vez que se abre, la herramienta hace esto sola:
 > `Save-Module -Name PSAppDeployToolkit -Path C:\Temp\PSADT` y copia `C:\Temp\PSADT\PSAppDeployToolkit` dentro de `Herramientas`.
 > **Consejo:** ábrela una vez en un equipo con Internet antes de compartir la carpeta. Así ya viaja con todo.
 
-`IntuneWinAppUtil.exe` (oficial de Microsoft) ya viene incluido en `Herramientas`.
+- **Descarga `IntuneWinAppUtil.exe`** (la herramienta oficial de Microsoft que crea el `.intunewin`) desde el [GitHub de Microsoft](https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool), lo guarda en `Herramientas` y verifica que tenga la firma digital de Microsoft. No viene incluido porque su licencia no permite redistribuirlo. Sin Internet, descárgalo a mano y cópialo en `Herramientas`.
+- **Te lleva a la plantilla corporativa** para que escribas el nombre de tu empresa, el color y el logo.
 
 ## Pestaña "Plantilla corporativa"
 
@@ -145,7 +146,7 @@ FabricaPaquetes\
 ├── Crear-Paquete-Web.cmd  ← doble clic (versión web)
 ├── Nuevo-Paquete.ps1      ← la herramienta
 ├── LEEME.md
-├── Herramientas\          ← IntuneWinAppUtil.exe (+ módulo PSADT)
+├── Herramientas\          ← IntuneWinAppUtil.exe y módulo PSADT (se descargan solos)
 ├── Recursos\              ← plantilla corporativa (se crea sola) e Historial.json
 ├── Paquetes\              ← un folder por paquete
 └── Salida\                ← lo que se sube a Intune
@@ -165,4 +166,5 @@ FabricaPaquetes\
 - El módulo PSADT valida su propia firma digital: usa solo la versión oficial (PowerShell Gallery o GitHub de PSAppDeployToolkit).
 - No pongas contraseñas ni tokens en los argumentos: quedan en los logs y en la caché de Intune.
 - Todo se ejecuta como SYSTEM. Revisa el script generado antes de publicar.
-- `IntuneWinAppUtil.exe` está sujeto a los términos de licencia de Microsoft (PDF incluido en `Herramientas`).
+- `IntuneWinAppUtil.exe` es de Microsoft y está sujeto a sus términos de licencia, que no permiten redistribuirlo: por eso la Fábrica lo descarga del sitio oficial y no lo incluye.
+- La Fábrica no está afiliada a Microsoft ni al proyecto PSAppDeployToolkit.

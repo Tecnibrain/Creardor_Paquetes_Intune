@@ -1184,8 +1184,12 @@ Ctrl+Enter  crear paquete</div>
       $('pie').classList.add('abierto');
       ['btnCrear', 'btnVista', 'btnGuardar'].forEach(function (id) { $(id).disabled = true; });
       error('No se pudo preparar la Fábrica', { error: d.errorInicio });
-    } else if (!d.tieneIntuneWinAppUtil) {
-      $('chkIntunewin').checked = false;
+    } else {
+      if (!d.tieneIntuneWinAppUtil) $('chkIntunewin').checked = false;
+      if (d.primeraVez) {
+        irA('plantilla');
+        dialogo('¡Bienvenido a la Fábrica de Paquetes!', 'Antes de crear tu primer paquete, configura la plantilla corporativa: el nombre de tu empresa, el color y el logo. Así aparecerán en las ventanas que verán los usuarios.\n\nCuando termines, pulsa «Guardar plantilla».');
+      }
     }
   });
 })();

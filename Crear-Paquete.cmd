@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================
-REM  Fabrica de Paquetes PSADT para Intune - Bancolombia
+REM  Fabrica de Paquetes PSADT para Intune
 REM  Doble clic para abrir la herramienta.
 REM  Usar solo en el equipo/VM de empaquetamiento.
 REM ============================================================

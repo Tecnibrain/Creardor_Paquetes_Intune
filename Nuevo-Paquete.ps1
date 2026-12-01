@@ -99,10 +99,12 @@ $script:VersionFabrica  = '4.0'
 $script:RegistroWeb     = $null   # en modo web: lista de líneas del registro que se envían al navegador
 $script:SecuenciaRegistro = 0
 $script:LargoPlantilla  = 0
+$script:PrimeraVez      = $false   # true cuando la Fábrica acaba de crear la plantilla corporativa
+$script:UrlIntuneWinAppUtil = 'https://raw.githubusercontent.com/microsoft/Microsoft-Win32-Content-Prep-Tool/master/IntuneWinAppUtil.exe'
 
 $script:ConfigPorDefecto = [ordered]@{
-    Empresa       = 'Bancolombia'
-    ColorAcento   = '#2C2A29'
+    Empresa       = 'Mi Empresa'
+    ColorAcento   = '#0F4C81'
     EstiloDialogo = 'Fluent'
     Idioma        = 'es'
     RutaLogs      = '$envWinDir\Logs\Software'
@@ -887,14 +889,49 @@ function Initialize-Fabrica {
         $cfg = Get-ConfigCorporativa
         Save-ConfigCorporativa -Cfg $cfg
         Update-PlantillaCorporativa -Cfg $cfg
-        Write-Registro -Mensaje "Plantilla corporativa lista (empresa: $($cfg.Empresa)). Puedes cambiarla en la pestaña 'Plantilla corporativa'." -Tipo OK
+        $script:PrimeraVez = $true
+        Write-Registro -Mensaje "Plantilla corporativa creada con valores de ejemplo. Escribe el nombre de tu empresa, el color y el logo en 'Plantilla corporativa'." -Tipo OK
     }
     elseif (-not (Test-Path -LiteralPath $script:RutaConfigJson)) {
         Save-ConfigCorporativa -Cfg (Get-ConfigCorporativa)
     }
 
-    if (-not (Test-Path -LiteralPath (Join-Path $script:Herramientas 'IntuneWinAppUtil.exe'))) {
-        Write-Registro -Mensaje "No está IntuneWinAppUtil.exe en '$($script:Herramientas)'. Podrás crear paquetes, pero no el .intunewin." -Tipo Aviso
+    [void](Install-IntuneWinAppUtil)
+}
+
+function Install-IntuneWinAppUtil {
+    # IntuneWinAppUtil.exe es de Microsoft y su licencia no permite redistribuirlo, por eso no viene con la
+    # Fábrica: se descarga UNA vez del repositorio oficial de Microsoft y se verifica su firma digital.
+    $destino = Join-Path $script:Herramientas 'IntuneWinAppUtil.exe'
+    if (Test-Path -LiteralPath $destino) { return $true }
+    $temporal = $destino + '.descarga'
+    Write-Registro -Mensaje 'Descargando IntuneWinAppUtil.exe del GitHub oficial de Microsoft (una sola vez)...'
+    try {
+        [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::Tls12
+        $peticion = [System.Net.HttpWebRequest]::Create($script:UrlIntuneWinAppUtil)
+        $peticion.Timeout = 30000
+        $peticion.ReadWriteTimeout = 30000
+        $peticion.Proxy = [System.Net.WebRequest]::GetSystemWebProxy()   # proxy del sistema, con la sesión del usuario
+        $peticion.Proxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials
+        $respuesta = $peticion.GetResponse()
+        try {
+            $origen = $respuesta.GetResponseStream()
+            $archivo = [System.IO.File]::Create($temporal)
+            try { $origen.CopyTo($archivo) } finally { $archivo.Dispose(); $origen.Dispose() }
+        }
+        finally { $respuesta.Dispose() }
+        $firma = Get-AuthenticodeSignature -LiteralPath $temporal
+        if ($firma.Status -ne [System.Management.Automation.SignatureStatus]::Valid -or $null -eq $firma.SignerCertificate -or $firma.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+            throw "el archivo descargado no tiene una firma válida de Microsoft (estado: $($firma.Status))"
+        }
+        Move-Item -LiteralPath $temporal -Destination $destino -Force
+        Write-Registro -Mensaje 'IntuneWinAppUtil.exe descargado y verificado (firma digital de Microsoft).' -Tipo OK
+        return $true
+    }
+    catch {
+        Remove-Item -LiteralPath $temporal -Force -ErrorAction SilentlyContinue
+        Write-Registro -Mensaje ("No se pudo descargar IntuneWinAppUtil.exe: {0}. Podrás crear paquetes, pero no el .intunewin. Descárgalo de https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool y copia IntuneWinAppUtil.exe en '{1}'." -f $_.Exception.Message, $script:Herramientas) -Tipo Aviso
+        return $false
     }
 }
 #endregion
@@ -1636,6 +1673,7 @@ function New-PaqueteCorporativo {
     $intunewin = ''
     if ($D.GenerarIntunewin) {
         $util = Join-Path $script:Herramientas 'IntuneWinAppUtil.exe'
+        if (-not (Test-Path -LiteralPath $util)) { [void](Install-IntuneWinAppUtil) }
         if (-not (Test-Path -LiteralPath $util)) {
             Write-Registro -Mensaje 'No se generó el .intunewin: falta Herramientas\IntuneWinAppUtil.exe.' -Tipo Aviso
         }
@@ -3579,6 +3617,11 @@ function Show-Interfaz {
                 }
                 & $irA 'Crear'
                 Write-Registro -Mensaje 'Listo. Arrastra un instalador para empezar.' -Tipo OK
+                if (-not (Test-Path -LiteralPath (Join-Path $script:Herramientas 'IntuneWinAppUtil.exe'))) { $c.chkIntunewin.IsChecked = $false }
+                if ($script:PrimeraVez) {
+                    & $irA 'Plantilla'
+                    [System.Windows.MessageBox]::Show("¡Bienvenido a la Fábrica de Paquetes!`n`nAntes de crear tu primer paquete, configura la plantilla corporativa: el nombre de tu empresa, el color y el logo. Así aparecerán en las ventanas que verán los usuarios.`n`nCuando termines, pulsa «Guardar plantilla».", 'Primera vez', 'OK', 'Information') | Out-Null
+                }
             }
             catch {
                 $c.expRegistro.IsExpanded = $true
@@ -4715,8 +4758,12 @@ Ctrl+Enter  crear paquete</div>
       $('pie').classList.add('abierto');
       ['btnCrear', 'btnVista', 'btnGuardar'].forEach(function (id) { $(id).disabled = true; });
       error('No se pudo preparar la Fábrica', { error: d.errorInicio });
-    } else if (!d.tieneIntuneWinAppUtil) {
-      $('chkIntunewin').checked = false;
+    } else {
+      if (!d.tieneIntuneWinAppUtil) $('chkIntunewin').checked = false;
+      if (d.primeraVez) {
+        irA('plantilla');
+        dialogo('¡Bienvenido a la Fábrica de Paquetes!', 'Antes de crear tu primer paquete, configura la plantilla corporativa: el nombre de tu empresa, el color y el logo. Así aparecerán en las ventanas que verán los usuarios.\n\nCuando termines, pulsa «Guardar plantilla».');
+      }
     }
   });
 })();
@@ -4993,6 +5040,7 @@ function Invoke-PeticionWeb {
                     salidaPorDefecto      = $script:CarpetaSalida
                     tieneIntuneWinAppUtil = [bool](Test-Path -LiteralPath (Join-Path $script:Herramientas 'IntuneWinAppUtil.exe'))
                     errorInicio           = [string]$Web.ErrorInicio
+                    primeraVez            = [bool]$script:PrimeraVez
                 }
             }
             'POST /api/buscar' {
